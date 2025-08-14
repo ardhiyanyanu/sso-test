@@ -1,0 +1,57 @@
+---
+###############################################################
+#                   Authelia configuration                    #
+###############################################################
+
+server:
+  address: 'tcp://:9091'
+
+log:
+  level: 'debug'
+
+totp:
+  issuer: 'ardhiyan.site'
+
+identity_validation:
+  reset_password:
+    jwt_secret: 'a7f308b824ffeda3620a430dd4f226a07f49c4fdb079c978b34b79824850198fe024848d32c8490bf2ca191099a6b00668abfb5478ecf12a749b82c48c68aba4'
+
+authentication_backend:
+  file:
+    path: '/config/users_database.yml'
+
+access_control:
+  default_policy: 'deny'
+  rules:
+    - domain: 'public.ardhiyan.site'
+      policy: 'bypass'
+    - domain: 'traefik.ardhiyan.site'
+      policy: 'one_factor'
+    - domain: 'secure.ardhiyan.site'
+      policy: 'two_factor'
+
+session:
+  secret: 'insecure_session_secret'
+
+  cookies:
+    - name: 'authelia_session'
+      domain: 'ardhiyan.site'  # Should match whatever your root protected domain is
+      authelia_url: 'https://authelia.ardhiyan.site'
+      expiration: '1 hour'  # 1 hour
+      inactivity: '5 minutes'  # 5 minutes
+      default_redirection_url: 'https://public.ardhiyan.site'
+
+regulation:
+  max_retries: 3
+  find_time: '2 minutes'
+  ban_time: '5 minutes'
+
+storage:
+  encryption_key: '0Jp4Q2NZ6w5pwHspujFQnjqtElPcRPDs'
+  local:
+    path: '/config/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/config/notification.txt'
+...
